@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Thumbnail Creator Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 300px 1fr 320px;
+            gap: 20px;
+            height: calc(100vh - 40px);
+        }
+
+        .panel {
+            background: #2b2b2b;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            overflow-y: auto;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #444;
+        }
+
+        .tool-section {
+            background: #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .tool-section h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary { background: #4CAF50; }
+        .btn-info { background: #2196F3; }
+        .btn-purple { background: #9C27B0; }
+        .btn-warning { background: #FF9800; }
+        .btn-danger { background: #F44336; }
+        .btn-secondary { background: #607D8B; }
+
+        .canvas-container {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #canvas {
+            border: 2px solid #444;
+            border-radius: 8px;
+            background: white;
+            cursor: move;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+
+        .property-group {
+            margin-bottom: 20px;
+        }
+
+        .property-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+
+        .property-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #444;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .property-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+
+        .property-group select, .property-group input[type="text"], .property-group input[type="color"] {
+            width: 100%;
+            padding: 8px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .property-group input[type="color"] {
+            height: 40px;
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .value-display {
+            display: inline-block;
+            background: #1a1a1a;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #4CAF50;
+            float: right;
+        }
+
+        .tips-box {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #aaa;
+        }
+
+        .tips-box h4 {
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .tips-box ul {
+            list-style-position: inside;
+        }
+
+        .tips-box li {
+            margin-bottom: 5px;
+        }
+
+        .color-picker-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .color-picker-group label {
+            flex: 1;
+        }
+
+        .color-picker-group input[type="color"] {
+            width: 60px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar button {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        @media (max-width: 1400px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .panel {
+                max-height: none;
+            }
+        }
+
+        .layer-item {
+            background: #1a1a1a;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .layer-item:hover {
+            background: #333;
+        }
+
+        .layer-item.selected {
+            border: 2px solid #4CAF50;
+        }
+
+        .text-input-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #2b2b2b;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+            z-index: 1000;
+            min-width: 400px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            background: #1a1a1a;
+            border: 2px solid #444;
+            border-radius: 6px;
+            color: white;
+            margin: 15px 0;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #canvasTitle {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Panel - Tools -->
+        <div class="panel">
+            <div class="panel-title">🎨 TOOLS</div>
+
+            <div class="tool-section">
+                <h3>Background</h3>
+                <button class="btn btn-primary" onclick="uploadBackground()">📁 Upload Image</button>
+                <button class="btn btn-info" onclick="setSolidColor()">🎨 Solid Color</button>
+                <button class="btn btn-purple" onclick="createGradient()">🌈 Gradient</button>
+            </div>
+
+            <div class="tool-section">
+                <h3>Text</h3>
+                <button class="btn btn-warning" onclick="addText()">✏️ Add Text</button>
+            </div>
+
+            <div class="tool-section">
+                <h3>Images</h3>
+                <button class="btn btn-warning" onclick="addImage()">🖼️ Add Image/Logo</button>
+            </div>
+
+            <div class="tool-section">
+                <h3>Shapes</h3>
+                <button class="btn btn-secondary" onclick="addShape('rectangle')">⬛ Rectangle</button>
+                <button class="btn btn-secondary" onclick="addShape('circle')">⚫ Circle</button>
+                <button class="btn btn-secondary" onclick="addShape('arrow')">⬆️ Arrow</button>
+            </div>
+
+            <div class="tool-section">
+                <h3>Effects</h3>
+                <button class="btn btn-info" onclick="applyBlur()">✨ Blur Background</button>
+                <button class="btn btn-info" onclick="adjustBrightness()">🔆 Brightness</button>
+                <button class="btn btn-info" onclick="adjustContrast()">🎭 Contrast</button>
+            </div>
+
+            <div class="tool-section">
+                <h3>File</h3>
+                <button class="btn btn-primary" onclick="saveThumbnail()">💾 Save Thumbnail</button>
+                <button class="btn btn-info" onclick="saveTemplate()">📋 Save Template</button>
+                <button class="btn btn-info" onclick="loadTemplate()">📂 Load Template</button>
+            </div>
+        </div>
+
+        <!-- Center Panel - Canvas -->
+        <div class="canvas-container">
+            <div id="canvasTitle">🎬 CANVAS (1280 x 720)</div>
+            <canvas id="canvas" width="1280" height="720"></canvas>
+            <div class="toolbar">
+                <button class="btn btn-secondary" onclick="bringForward()">⬆️ Bring Forward</button>
+                <button class="btn btn-secondary" onclick="sendBackward()">⬇️ Send Backward</button>
+                <button class="btn btn-danger" onclick="deleteSelected()">🗑️ Delete Selected</button>
+                <button class="btn btn-info" onclick="clearCanvas()">🔄 Clear All</button>
+            </div>
+        </div>
+
+        <!-- Right Panel - Properties -->
+        <div class="panel">
+            <div class="panel-title">⚙️ PROPERTIES</div>
+
+            <div class="property-group">
+                <label>Font Family</label>
+                <select id="fontFamily" onchange="updateProperties()">
+                    <option value="Impact">Impact</option>
+                    <option value="Arial Black">Arial Black</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Comic Sans MS">Comic Sans MS</option>
+                    <option value="Courier New">Courier New</option>
+                </select>
+            </div>
+
+            <div class="property-group">
+                <label>Font Size <span class="value-display" id="fontSizeValue">80</span></label>
+                <input type="range" id="fontSize" min="20" max="200" value="80" oninput="updateProperties()">
+            </div>
+
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" id="fontBold" checked onchange="updateProperties()">
+                    <span>Bold</span>
+                </label>
+                <label>
+                    <input type="checkbox" id="fontItalic" onchange="updateProperties()">
+                    <span>Italic</span>
+                </label>
+            </div>
+
+            <div class="property-group">
+                <label>Text Color</label>
+                <input type="color" id="textColor" value="#FFFFFF" onchange="updateProperties()">
+            </div>
+
+            <div class="property-group">
+                <label>Outline Width <span class="value-display" id="outlineWidthValue">6</span></label>
+                <input type="range" id="outlineWidth" min="0" max="20" value="6" oninput="updateProperties()">
+            </div>
+
+            <div class="property-group">
+                <label>Outline Color</label>
+                <input type="color" id="outlineColor" value="#000000" onchange="updateProperties()">
+            </div>
+
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" id="textShadow" checked onchange="updateProperties()">
+                    <span>Shadow Effect</span>
+                </label>
+            </div>
+
+            <div class="property-group">
+                <label>Shape Opacity <span class="value-display" id="shapeOpacityValue">0.7</span></label>
+                <input type="range" id="shapeOpacity" min="0" max="1" step="0.1" value="0.7" oninput="updateProperties()">
+            </div>
+
+            <div class="tips-box">
+                <h4>💡 Tips Thumbnail Efektif</h4>
+                <ul>
+                    <li>Text besar 80-120px</li>
+                    <li>Kontras tinggi (putih + outline hitam)</li>
+                    <li>3-7 kata maksimal</li>
+                    <li>Warna cerah eye-catching</li>
+                    <li>Tambah wajah ekspresif</li>
+                    <li>Gunakan arrows untuk guide</li>
+                    <li>Brand colors konsisten</li>
+                    <li>Test di ukuran kecil</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for text input -->
+    <div id="textModal" class="hidden">
+        <div class="modal-overlay" onclick="closeTextModal()"></div>
+        <div class="text-input-modal">
+            <h3 style="margin-bottom: 15px;">Masukkan Teks</h3>
+            <input type="text" id="textInput" class="modal-input" placeholder="Ketik teks di sini..." maxlength="50">
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="confirmText()">✓ Tambahkan</button>
+                <button class="btn btn-secondary" onclick="closeTextModal()">✗ Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let elements = [];
+        let selectedElement = null;
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+        let backgroundImage = null;
+
+        // Initialize with white background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Properties
+        const props = {
+            fontFamily: 'Impact',
+            fontSize: 80,
+            fontBold: true,
+            fontItalic: false,
+            textColor: '#FFFFFF',
+            outlineWidth: 6,
+            outlineColor: '#000000',
+            textShadow: true,
+            shapeOpacity: 0.7
+        };
+
+        // Upload background
+        function uploadBackground() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            backgroundImage = img;
+                            redraw();
+                        };
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // Solid color background
+        function setSolidColor() {
+            const color = prompt('Masukkan warna (contoh: #FF0000):', '#FF0000');
+            if (color) {
+                backgroundImage = null;
+                ctx.fillStyle = color;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                redraw();
+            }
+        }
+
+        // Gradient background
+        function createGradient() {
+            const color1 = prompt('Warna awal (contoh: #FF0000):', '#FF0000');
+            if (!color1) return;
+            const color2 = prompt('Warna akhir (contoh: #0000FF):', '#0000FF');
+            if (!color2) return;
+
+            backgroundImage = null;
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, color1);
+            gradient.addColorStop(1, color2);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            redraw();
+        }
+
+        // Add text
+        function addText() {
+            document.getElementById('textModal').classList.remove('hidden');
+            document.getElementById('textInput').focus();
+        }
+
+        function closeTextModal() {
+            document.getElementById('textModal').classList.add('hidden');
+            document.getElementById('textInput').value = '';
+        }
+
+        function confirmText() {
+            const text = document.getElementById('textInput').value.trim();
+            if (text) {
+                elements.push({
+                    type: 'text',
+                    text: text,
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    ...props
+                });
+                closeTextModal();
+                redraw();
+            }
+        }
+
+        // Add image
+        function addImage() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const scale = parseFloat(prompt('Ukuran gambar (0.1 - 2.0):', '0.5'));
+                            if (scale > 0) {
+                                elements.push({
+                                    type: 'image',
+                                    image: img,
+                                    x: canvas.width / 2 - (img.width * scale) / 2,
+                                    y: canvas.height / 2 - (img.height * scale) / 2,
+                                    width: img.width * scale,
+                                    height: img.height * scale
+                                });
+                                redraw();
+                            }
+                        };
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // Add shape
+        function addShape(type) {
+            const color = prompt('Warna shape (contoh: #FF0000):', '#FF0000');
+            if (color) {
+                elements.push({
+                    type: 'shape',
+                    shape: type,
+                    x: canvas.width / 2 - 100,
+                    y: canvas.height / 2 - 50,
+                    width: 200,
+                    height: 100,
+                    color: color,
+                    opacity: props.shapeOpacity
+                });
+                redraw();
+            }
+        }
+
+        // Update properties
+        function updateProperties() {
+            props.fontFamily = document.getElementById('fontFamily').value;
+            props.fontSize = parseInt(document.getElementById('fontSize').value);
+            props.fontBold = document.getElementById('fontBold').checked;
+            props.fontItalic = document.getElementById('fontItalic').checked;
+            props.textColor = document.getElementById('textColor').value;
+            props.outlineWidth = parseInt(document.getElementById('outlineWidth').value);
+            props.outlineColor = document.getElementById('outlineColor').value;
+            props.textShadow = document.getElementById('textShadow').checked;
+            props.shapeOpacity = parseFloat(document.getElementById('shapeOpacity').value);
+
+            document.getElementById('fontSizeValue').textContent = props.fontSize;
+            document.getElementById('outlineWidthValue').textContent = props.outlineWidth;
+            document.getElementById('shapeOpacityValue').textContent = props.shapeOpacity;
+
+            if (selectedElement && selectedElement.type === 'text') {
+                Object.assign(selectedElement, props);
+                redraw();
+            }
+        }
+
+        // Draw functions
+        function redraw() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw background
+            if (backgroundImage) {
+                ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // Draw all elements
+            elements.forEach(elem => {
+                if (elem.type === 'shape') {
+                    drawShape(elem);
+                } else if (elem.type === 'image') {
+                    ctx.drawImage(elem.image, elem.x, elem.y, elem.width, elem.height);
+                } else if (elem.type === 'text') {
+                    drawText(elem);
+                }
+
+                // Draw selection box
+                if (elem === selectedElement) {
+                    ctx.strokeStyle = '#00ff00';
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([5, 5]);
+                    const bounds = getElementBounds(elem);
+                    ctx.strokeRect(bounds.x, bounds.y, bounds.width, bounds.height);
+                    ctx.setLineDash([]);
+                }
+            });
+        }
+
+        function drawShape(elem) {
+            ctx.save();
+            ctx.globalAlpha = elem.opacity || 0.7;
+            ctx.fillStyle = elem.color;
+
+            if (elem.shape === 'rectangle') {
+                ctx.fillRect(elem.x, elem.y, elem.width, elem.height);
+            } else if (elem.shape === 'circle') {
+                ctx.beginPath();
+                ctx.ellipse(elem.x + elem.width/2, elem.y + elem.height/2, elem.width/2, elem.height/2, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (elem.shape === 'arrow') {
+                ctx.beginPath();
+                const x = elem.x, y = elem.y, w = elem.width, h = elem.height;
+                ctx.moveTo(x, y + h/2);
+                ctx.lineTo(x + w*0.6, y + h/2);
+                ctx.lineTo(x + w*0.6, y);
+                ctx.lineTo(x + w, y + h/2);
+                ctx.lineTo(x + w*0.6, y + h);
+                ctx.lineTo(x + w*0.6, y + h/2);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawText(elem) {
+            const fontStyle = `${elem.fontItalic ? 'italic' : ''} ${elem.fontBold ? 'bold' : ''} ${elem.fontSize}px ${elem.fontFamily}`;
+            ctx.font = fontStyle;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Shadow
+            if (elem.textShadow) {
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetX = 4;
+                ctx.shadowOffsetY = 4;
+            }
+
+            // Outline
+            if (elem.outlineWidth > 0) {
+                ctx.strokeStyle = elem.outlineColor;
+                ctx.lineWidth = elem.outlineWidth * 2;
+                ctx.lineJoin = 'round';
+                ctx.strokeText(elem.text, elem.x, elem.y);
+            }
+
+            // Reset shadow
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+
+            // Main text
+            ctx.fillStyle = elem.textColor;
+            ctx.fillText(elem.text, elem.x, elem.y);
+        }
+
+        function getElementBounds(elem) {
+            if (elem.type === 'text') {
+                const fontStyle = `${elem.fontItalic ? 'italic' : ''} ${elem.fontBold ? 'bold' : ''} ${elem.fontSize}px ${elem.fontFamily}`;
+                ctx.font = fontStyle;
+                const metrics = ctx.measureText(elem.text);
+                const width = metrics.width + elem.outlineWidth * 2;
+                const height = elem.fontSize + elem.outlineWidth * 2;
+                return {
+                    x: elem.x - width/2,
+                    y: elem.y - height/2,
+                    width: width,
+                    height: height
+                };
+            } else {
+                return {
+                    x: elem.x,
+                    y: elem.y,
+                    width: elem.width || 100,
+                    height: elem.height || 100
+                };
+            }
+        }
+
+        // Mouse events
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            // Check if clicked on any element (reverse order for top-most)
+            selectedElement = null;
+            for (let i = elements.length - 1; i >= 0; i--) {
+                const elem = elements[i];
+                const bounds = getElementBounds(elem);
+                if (x >= bounds.x && x <= bounds.x + bounds.width &&
+                    y >= bounds.y && y <= bounds.y + bounds.height) {
+                    selectedElement = elem;
+                    isDragging = true;
+                    dragOffset.x = x - elem.x;
+                    dragOffset.y = y - elem.y;
+
+                    // Update properties panel
+                    if (elem.type === 'text') {
+                        document.getElementById('fontFamily').value = elem.fontFamily;
+                        document.getElementById('fontSize').value = elem.fontSize;
+                        document.getElementById('fontBold').checked = elem.fontBold;
+                        document.getElementById('fontItalic').checked = elem.fontItalic;
+                        document.getElementById('textColor').value = elem.textColor;
+                        document.getElementById('outlineWidth').value = elem.outlineWidth;
+                        document.getElementById('outlineColor').value = elem.outlineColor;
+                        document.getElementById('textShadow').checked = elem.textShadow;
+                        updateProperties();
+                    }
+                    break;
+                }
+            }
+            redraw();
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDragging && selectedElement) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                selectedElement.x = x - dragOffset.x;
+                selectedElement.y = y - dragOffset.y;
+                redraw();
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        canvas.addEventListener('dblclick', () => {
+            if (selectedElement && selectedElement.type === 'text') {
+                const newText = prompt('Edit teks:', selectedElement.text);
+                if (newText !== null) {
+                    selectedElement.text = newText;
+                    redraw();
+                }
+            }
+        });
+
+        // Layer management
+        function bringForward() {
+            if (selectedElement) {
+                const index = elements.indexOf(selectedElement);
+                if (index < elements.length - 1) {
+                    [elements[index], elements[index + 1]] = [elements[index + 1], elements[index]];
+                    redraw();
+                }
+            }
+        }
+
+        function sendBackward() {
+            if (selectedElement) {
+                const index = elements.indexOf(selectedElement);
+                if (index > 0) {
+                    [elements[index], elements[index - 1]] = [elements[index - 1], elements[index]];
+                    redraw();
+                }
+            }
+        }
+
+        function deleteSelected() {
+            if (selectedElement) {
+                elements = elements.filter(e => e !== selectedElement);
+                selectedElement = null;
+                redraw();
+            }
+        }
+
+        function clearCanvas() {
+            if (confirm('Hapus semua elemen?')) {
+                elements = [];
+                selectedElement = null;
+                backgroundImage = null;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // Effects
+        function applyBlur() {
+            alert('Blur effect: Upload background dengan blur atau edit di aplikasi photo editor terlebih dahulu');
+        }
+
+        function adjustBrightness() {
+            alert('Brightness: Gunakan filter brightness di CSS atau edit background image terlebih dahulu');
+        }
+
+        function adjustContrast() {
+            alert('Contrast: Gunakan filter contrast di CSS atau edit background image terlebih dahulu');
+        }
+
+        // Save thumbnail
+        function saveThumbnail() {
+            const link = document.createElement('a');
+            link.download = 'youtube-thumbnail.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Template functions
+        function saveTemplate() {
+            const template = {
+                elements: elements.map(e => {
+                    if (e.type === 'image') {
+                        return { ...e, image: e.image.src };
+                    }
+                    return e;
+                })
+            };
+            const json = JSON.stringify(template, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.download = 'thumbnail-template.json';
+            link.href = URL.createObjectURL(blob);
+            link.click();
+        }
+
+        function loadTemplate() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const template = JSON.parse(event.target.result);
+                            elements = template.elements.map(e => {
+                                if (e.type === 'image') {
+                                    const img = new Image();
+                                    img.src = e.image;
+                                    return { ...e, image: img };
+                                }
+                                return e;
+                            });
+                            setTimeout(() => redraw(), 100);
+                        } catch (err) {
+                            alert('Error loading template: ' + err.message);
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                if (selectedElement) {
+                    e.preventDefault();
+                    deleteSelected();
+                }
+            }
+        });
+
+        // Enter key in text modal
+        document.getElementById('textInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                confirmText();
+            }
+        });
+    </script>
+</body>
+</html>
